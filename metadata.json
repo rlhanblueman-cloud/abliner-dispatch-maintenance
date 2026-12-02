@@ -1,0 +1,6 @@
+{
+  "name": "A&B LINER INC. - Dispatch Monitoring",
+  "description": "Mobile-first offline-capable PWA for A&B LINER INC. bus terminal dispatch monitoring, arrival/trouble tracking, and idle time analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

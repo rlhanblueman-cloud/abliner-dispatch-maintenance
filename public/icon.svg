@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="96" fill="#0A192F" />
+  <rect x="24" y="24" width="464" height="464" rx="76" stroke="#64FFDA" stroke-opacity="0.28" stroke-width="4" />
+  <!-- Bus Silhouette -->
+  <rect x="116" y="108" width="280" height="252" rx="36" fill="#112240" stroke="#64FFDA" stroke-width="14" />
+  <!-- Destination Sign -->
+  <rect x="164" y="132" width="184" height="32" rx="8" fill="#64FFDA" />
+  <rect x="188" y="143" width="136" height="10" rx="5" fill="#0A192F" />
+  <!-- Windshield -->
+  <rect x="140" y="182" width="232" height="92" rx="14" fill="#0A192F" stroke="#64FFDA" stroke-width="8" />
+  <line x1="256" y1="184" x2="256" y2="272" stroke="#64FFDA" stroke-width="6" stroke-opacity="0.6" />
+  <!-- Headlights -->
+  <circle cx="164" cy="316" r="16" fill="#FFF9C4" />
+  <circle cx="348" cy="316" r="16" fill="#FFF9C4" />
+  <!-- Grille -->
+  <rect x="208" y="308" width="96" height="16" rx="8" fill="#64FFDA" fill-opacity="0.7" />
+  <!-- Wheels -->
+  <rect x="144" y="360" width="44" height="36" rx="10" fill="#64FFDA" />
+  <rect x="324" y="360" width="44" height="36" rx="10" fill="#64FFDA" />
+  <!-- A&B Route Bar -->
+  <path d="M128 424H384" stroke="#64FFDA" stroke-width="8" stroke-linecap="round" stroke-opacity="0.45" />
+  <circle cx="144" cy="424" r="10" fill="#64FFDA" />
+  <circle cx="368" cy="424" r="10" fill="#FFF9C4" />
+</svg>
