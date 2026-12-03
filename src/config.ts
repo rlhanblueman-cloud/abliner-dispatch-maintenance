@@ -69,4 +69,4 @@ export const OFFLINE_ACCOUNTS: Record<string, { password: string; role: UserRole
   },
 };
 
-export const TERMINAL_QUICK_ROUTES = ['Alabang', 'Sampaloc', 'Cubao', 'PITX'];
+export const TERMINAL_QUICK_ROUTES = ['ALABANG', 'SAMPALOC', 'CUBAO', 'PITX'];

@@ -56,18 +56,22 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
       setBusNo(editingDispatch.busNo || '');
       setDriver(editingDispatch.driver || '');
       setConductor(editingDispatch.conductor || '');
-      setRoute(editingDispatch.route || '');
+      setRoute((editingDispatch.route || '').trim().replace(/\s+/g, ' ').toUpperCase());
     }
   }, [editingDispatch]);
 
   const routeOptions = useMemo(() => {
-    return Array.from(new Set([...lists.routes, ...TERMINAL_QUICK_ROUTES])).sort((a, b) =>
-      a.localeCompare(b)
-    );
+    const normalized = [...lists.routes, ...TERMINAL_QUICK_ROUTES]
+      .map((r) => r.trim().replace(/\s+/g, ' ').toUpperCase())
+      .filter(Boolean);
+    return Array.from(new Set(normalized)).sort((a, b) => a.localeCompare(b));
   }, [lists.routes]);
 
   const routeChips = useMemo(() => {
-    return Array.from(new Set([...TERMINAL_QUICK_ROUTES, ...lists.routes])).slice(0, 6);
+    const normalized = [...TERMINAL_QUICK_ROUTES, ...lists.routes]
+      .map((r) => r.trim().replace(/\s+/g, ' ').toUpperCase())
+      .filter(Boolean);
+    return Array.from(new Set(normalized)).slice(0, 6);
   }, [lists.routes]);
 
   const handleSetNow = () => {
@@ -96,6 +100,7 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
     const cleanDispatcher = dispatcher.trim().replace(/\s+/g, ' ').toUpperCase();
     const cleanDriver = driver.trim().replace(/\s+/g, ' ').toUpperCase();
     const cleanConductor = conductor.trim().replace(/\s+/g, ' ').toUpperCase();
+    const cleanRoute = route.trim().replace(/\s+/g, ' ').toUpperCase();
 
     setSubmitting(true);
     try {
@@ -109,7 +114,7 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
           busNo: busNo.trim(),
           driver: cleanDriver,
           conductor: cleanConductor,
-          route: route.trim(),
+          route: cleanRoute,
         });
         resetFormFields();
       } else {
@@ -121,7 +126,7 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
           busNo: busNo.trim(),
           driver: cleanDriver,
           conductor: cleanConductor,
-          route: route.trim(),
+          route: cleanRoute,
         });
         resetFormFields();
       }
@@ -310,9 +315,10 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
               onChange={setRoute}
               options={routeOptions}
               quickChips={routeChips}
-              placeholder="e.g. Alabang, Sampaloc, Cubao, PITX"
+              placeholder="e.g. ALABANG, SAMPALOC, CUBAO, PITX"
               disabled={!isAdmin}
               required
+              autoUpperCase
             />
 
             {formError && (

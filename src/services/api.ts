@@ -83,7 +83,7 @@ function normalizeDispatchLog(item: Record<string, unknown>, idx: number): Dispa
     busNo: String(item.busNo ?? item.bus ?? item.BusNo ?? item['Bus No'] ?? item['Bus No.'] ?? '').trim(),
     driver: String(item.driver ?? item.Driver ?? item.driverName ?? '').trim(),
     conductor: String(item.conductor ?? item.Conductor ?? item.conductorName ?? '').trim(),
-    route: String(item.route ?? item.Route ?? item.destination ?? '').trim(),
+    route: normalizeUpperName(item.route ?? item.Route ?? item.destination),
     createdAt: item.createdAt ? String(item.createdAt) : undefined,
     updatedAt: item.updatedAt ? String(item.updatedAt) : undefined,
   };
@@ -157,7 +157,7 @@ export function deriveListsFromData(
       ...logs.map((l) => l.conductor),
       ...arrivalLogs.map((a) => a.conductor),
     ]),
-    routes: uniqueSorted([
+    routes: uniqueSortedUpper([
       ...(baseLists?.routes ?? []),
       ...logs.map((l) => l.route),
     ]),

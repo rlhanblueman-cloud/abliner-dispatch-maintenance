@@ -80,6 +80,7 @@ function sanitizeCachedData(raw: CachedDispatchData): CachedDispatchData {
   const logs = (merged.logs || []).map((log) => ({
     ...log,
     dispatcher: String(log.dispatcher ?? '').trim().replace(/\s+/g, ' ').toUpperCase(),
+    route: String(log.route ?? '').trim().replace(/\s+/g, ' ').toUpperCase(),
   }));
   const troubleLogs = (merged.troubleLogs || []).map((t) => ({
     ...t,
@@ -102,6 +103,15 @@ function sanitizeCachedData(raw: CachedDispatchData): CachedDispatchData {
     }
   }
 
+  const routeSet = new Set<string>();
+  for (const r of merged.lists?.routes ?? []) {
+    const clean = String(r ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
+    if (clean) routeSet.add(clean);
+  }
+  for (const l of logs) {
+    if (l.route) routeSet.add(l.route);
+  }
+
   return {
     ...merged,
     logs,
@@ -109,6 +119,7 @@ function sanitizeCachedData(raw: CachedDispatchData): CachedDispatchData {
     lists: {
       ...EMPTY_CACHED_DATA.lists,
       ...merged.lists,
+      routes: Array.from(routeSet).sort((a, b) => a.localeCompare(b)),
       dispatchers: Array.from(dispatcherSet).sort((a, b) => a.localeCompare(b)),
     },
   };
