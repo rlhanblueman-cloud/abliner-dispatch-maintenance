@@ -410,7 +410,7 @@ export default function App() {
   const handleUpdateApiUrl = (nextUrl: string) => {
     const saved = persistApiUrl(nextUrl);
     setApiUrlState(saved);
-    showToast('success', 'Apps Script Web App URL updated.');
+    showToast('success', 'URL Saved');
   };
 
   const handleResetApiUrl = () => {

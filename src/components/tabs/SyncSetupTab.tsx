@@ -59,7 +59,9 @@ export const SyncSetupTab: React.FC<SyncSetupTabProps> = ({
   const handleSaveUrl = (e: React.FormEvent) => {
     e.preventDefault();
     setTestResult(null);
-    onUpdateApiUrl(urlDraft);
+    const trimmed = urlDraft.trim();
+    setUrlDraft(trimmed || DEFAULT_API_URL);
+    onUpdateApiUrl(trimmed);
   };
 
   const handleTestUrl = async () => {
