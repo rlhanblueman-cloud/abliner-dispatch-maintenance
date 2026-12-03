@@ -17,7 +17,7 @@ export const LogsTab: React.FC<LogsTabProps> = ({
   onEditDispatch,
   onDeleteDispatch,
 }) => {
-  const [routeSearch, setRouteSearch] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [originFilter, setOriginFilter] = useState<'ALL' | 'GQ' | 'TQ'>('ALL');
   const [monthFilter, setMonthFilter] = useState<string>('ALL');
   const [yearFilter, setYearFilter] = useState<string>('ALL');
@@ -34,10 +34,25 @@ export const LogsTab: React.FC<LogsTabProps> = ({
   }, [logs]);
 
   const filteredLogs = useMemo(() => {
-    const q = routeSearch.trim().toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
     return logs.filter((log) => {
       if (originFilter !== 'ALL' && log.origin !== originFilter) return false;
-      if (q && !log.route.toLowerCase().includes(q)) return false;
+      if (q) {
+        const raw = log as unknown as Record<string, unknown>;
+        const fields = [
+          log.busNo,
+          raw.busNumber,
+          log.driver,
+          log.conductor,
+          log.dispatcher,
+          raw.terminalMaster,
+          log.route,
+        ];
+        const matches = fields.some((val) =>
+          String(val ?? '').trim().toLowerCase().includes(q)
+        );
+        if (!matches) return false;
+      }
 
       const dateMatch = log.date.match(/^(\d{4})-(\d{2})-/);
       if (yearFilter !== 'ALL') {
@@ -48,16 +63,16 @@ export const LogsTab: React.FC<LogsTabProps> = ({
       }
       return true;
     });
-  }, [logs, routeSearch, originFilter, monthFilter, yearFilter]);
+  }, [logs, searchQuery, originFilter, monthFilter, yearFilter]);
 
   const hasActiveFilters =
-    routeSearch.trim() !== '' ||
+    searchQuery.trim() !== '' ||
     originFilter !== 'ALL' ||
     monthFilter !== 'ALL' ||
     yearFilter !== 'ALL';
 
   const clearFilters = () => {
-    setRouteSearch('');
+    setSearchQuery('');
     setOriginFilter('ALL');
     setMonthFilter('ALL');
     setYearFilter('ALL');
@@ -68,21 +83,21 @@ export const LogsTab: React.FC<LogsTabProps> = ({
       {/* Filter Card */}
       <section className="rounded-2xl border border-[#1E3A5F] bg-[#112240] p-4 shadow-xl">
         <div className="space-y-3">
-          {/* Route Search Bar */}
+          {/* Multi-Field Search Bar */}
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4a4a3a]" />
             <input
               type="text"
-              value={routeSearch}
-              onChange={(e) => setRouteSearch(e.target.value)}
-              placeholder="Search route (e.g. Cubao, PITX, Alabang)..."
-              aria-label="Search dispatch logs by route"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search bus number, driver, conductor..."
+              aria-label="Search bus number, driver, conductor, terminal master, or route"
               className="min-h-[48px] w-full rounded-xl border-2 border-[#1E3A5F] bg-[#FFF9C4] pl-10 pr-10 text-sm font-bold text-[#1a1a1a] placeholder-[#6e6b53] focus:border-[#64FFDA] focus:outline-none"
             />
-            {routeSearch && (
+            {searchQuery && (
               <button
                 type="button"
-                onClick={() => setRouteSearch('')}
+                onClick={() => setSearchQuery('')}
                 className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#4a4a3a] hover:bg-black/10"
                 aria-label="Clear search"
               >
@@ -170,7 +185,7 @@ export const LogsTab: React.FC<LogsTabProps> = ({
           <p className="mt-1 text-xs text-[#8892B0]">
             {logs.length === 0
               ? 'Add a new dispatch or pull latest data in Sync & Setup.'
-              : 'Try adjusting your route search or date filters.'}
+              : 'Try adjusting your search query or date filters.'}
           </p>
         </div>
       ) : (
