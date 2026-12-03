@@ -120,7 +120,7 @@ export const ArrivalTroubleTab: React.FC<ArrivalTroubleTabProps> = ({
         busNo: returningTrouble.busNo,
         returnDate: retDate,
         returnTime: retTime,
-        returnedBy: retBy.trim(),
+        returnedBy: retBy.trim().replace(/\s+/g, ' ').toUpperCase(),
       });
       setReturningTrouble(null);
     } finally {
@@ -554,6 +554,7 @@ export const ArrivalTroubleTab: React.FC<ArrivalTroubleTabProps> = ({
                 options={lists.dispatchers}
                 placeholder="Name of mechanic or terminal master"
                 required
+                autoUpperCase
               />
 
               <div className="grid grid-cols-2 gap-3 pt-1">

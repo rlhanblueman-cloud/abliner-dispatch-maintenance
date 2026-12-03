@@ -32,10 +32,23 @@ async function fetchWithTimeout(url: string, init?: RequestInit): Promise<Respon
   }
 }
 
+function normalizeUpperName(raw: unknown): string {
+  return String(raw ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
+}
+
 function uniqueSorted(values: unknown[]): string[] {
   const set = new Set<string>();
   for (const val of values) {
     const s = String(val ?? '').trim();
+    if (s) set.add(s);
+  }
+  return Array.from(set).sort((a, b) => a.localeCompare(b));
+}
+
+function uniqueSortedUpper(values: unknown[]): string[] {
+  const set = new Set<string>();
+  for (const val of values) {
+    const s = normalizeUpperName(val);
     if (s) set.add(s);
   }
   return Array.from(set).sort((a, b) => a.localeCompare(b));
@@ -66,7 +79,7 @@ function normalizeDispatchLog(item: Record<string, unknown>, idx: number): Dispa
     date,
     time,
     origin: normalizeOrigin(item.origin ?? item.Origin ?? item.terminal),
-    dispatcher: String(item.dispatcher ?? item.Dispatcher ?? item.dispatcherName ?? '').trim(),
+    dispatcher: normalizeUpperName(item.dispatcher ?? item.Dispatcher ?? item.dispatcherName),
     busNo: String(item.busNo ?? item.bus ?? item.BusNo ?? item['Bus No'] ?? item['Bus No.'] ?? '').trim(),
     driver: String(item.driver ?? item.Driver ?? item.driverName ?? '').trim(),
     conductor: String(item.conductor ?? item.Conductor ?? item.conductorName ?? '').trim(),
@@ -116,7 +129,7 @@ function normalizeTroubleLog(item: Record<string, unknown>, idx: number): Troubl
     status: isReturned ? 'Returned to Operation' : 'Trouble Reported',
     returnDate: returnDate || undefined,
     returnTime: returnTime || undefined,
-    returnedBy: String(item.returnedBy ?? item.ReturnedBy ?? '').trim() || undefined,
+    returnedBy: normalizeUpperName(item.returnedBy ?? item.ReturnedBy) || undefined,
     createdAt: item.createdAt ? String(item.createdAt) : undefined,
   };
 }
@@ -148,8 +161,7 @@ export function deriveListsFromData(
       ...(baseLists?.routes ?? []),
       ...logs.map((l) => l.route),
     ]),
-    dispatchers: uniqueSorted([
-      ...(baseLists?.dispatchers ?? []),
+    dispatchers: uniqueSortedUpper([
       ...logs.map((l) => l.dispatcher),
       ...troubleLogs.map((t) => t.returnedBy ?? ''),
     ]),

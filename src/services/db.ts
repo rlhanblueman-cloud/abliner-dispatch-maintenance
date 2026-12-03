@@ -75,6 +75,45 @@ function writeLocalCacheMirror(data: CachedDispatchData): void {
   }
 }
 
+function sanitizeCachedData(raw: CachedDispatchData): CachedDispatchData {
+  const merged = { ...EMPTY_CACHED_DATA, ...raw };
+  const logs = (merged.logs || []).map((log) => ({
+    ...log,
+    dispatcher: String(log.dispatcher ?? '').trim().replace(/\s+/g, ' ').toUpperCase(),
+  }));
+  const troubleLogs = (merged.troubleLogs || []).map((t) => ({
+    ...t,
+    returnedBy: t.returnedBy
+      ? String(t.returnedBy).trim().replace(/\s+/g, ' ').toUpperCase()
+      : undefined,
+  }));
+
+  const dispatcherSet = new Set<string>();
+  for (const l of logs) {
+    if (l.dispatcher) dispatcherSet.add(l.dispatcher);
+  }
+  for (const t of troubleLogs) {
+    if (t.returnedBy) dispatcherSet.add(t.returnedBy);
+  }
+  if (dispatcherSet.size === 0) {
+    for (const d of merged.lists?.dispatchers ?? []) {
+      const clean = String(d ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
+      if (clean) dispatcherSet.add(clean);
+    }
+  }
+
+  return {
+    ...merged,
+    logs,
+    troubleLogs,
+    lists: {
+      ...EMPTY_CACHED_DATA.lists,
+      ...merged.lists,
+      dispatchers: Array.from(dispatcherSet).sort((a, b) => a.localeCompare(b)),
+    },
+  };
+}
+
 export async function getCachedData(): Promise<CachedDispatchData> {
   try {
     const db = await openDatabase();
@@ -85,16 +124,18 @@ export async function getCachedData(): Promise<CachedDispatchData> {
       req.onsuccess = () => {
         const data = req.result as CachedDispatchData | undefined;
         if (data) {
-          resolve({ ...EMPTY_CACHED_DATA, ...data });
+          resolve(sanitizeCachedData(data));
         } else {
-          resolve(readLocalCacheFallback() ?? { ...EMPTY_CACHED_DATA });
+          const fallback = readLocalCacheFallback();
+          resolve(fallback ? sanitizeCachedData(fallback) : { ...EMPTY_CACHED_DATA });
         }
       };
       req.onerror = () => reject(req.error);
       tx.oncomplete = () => db.close();
     });
   } catch {
-    return readLocalCacheFallback() ?? { ...EMPTY_CACHED_DATA };
+    const fallback = readLocalCacheFallback();
+    return fallback ? sanitizeCachedData(fallback) : { ...EMPTY_CACHED_DATA };
   }
 }
 

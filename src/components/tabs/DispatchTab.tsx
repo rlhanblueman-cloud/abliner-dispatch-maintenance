@@ -50,7 +50,9 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
       setDate(normalizeDateString(editingDispatch.date) || getTodayDate());
       setTime(normalizeTime24(editingDispatch.time) || getCurrentTime24());
       setOrigin(editingDispatch.origin || 'GQ');
-      setDispatcher(editingDispatch.dispatcher || '');
+      setDispatcher(
+        (editingDispatch.dispatcher || '').trim().replace(/\s+/g, ' ').toUpperCase()
+      );
       setBusNo(editingDispatch.busNo || '');
       setDriver(editingDispatch.driver || '');
       setConductor(editingDispatch.conductor || '');
@@ -91,6 +93,7 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
       return;
     }
 
+    const cleanDispatcher = dispatcher.trim().replace(/\s+/g, ' ').toUpperCase();
     const cleanDriver = driver.trim().replace(/\s+/g, ' ').toUpperCase();
     const cleanConductor = conductor.trim().replace(/\s+/g, ' ').toUpperCase();
 
@@ -102,7 +105,7 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
           date,
           time,
           origin,
-          dispatcher: dispatcher.trim(),
+          dispatcher: cleanDispatcher,
           busNo: busNo.trim(),
           driver: cleanDriver,
           conductor: cleanConductor,
@@ -114,7 +117,7 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
           date,
           time,
           origin,
-          dispatcher: dispatcher.trim(),
+          dispatcher: cleanDispatcher,
           busNo: busNo.trim(),
           driver: cleanDriver,
           conductor: cleanConductor,
@@ -255,6 +258,7 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
               placeholder="Enter terminal master name"
               disabled={!isAdmin}
               required
+              autoUpperCase
             />
 
             <AutocompleteInput
