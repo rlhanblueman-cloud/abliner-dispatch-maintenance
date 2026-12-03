@@ -11,6 +11,8 @@ export type DispatchOrigin = 'GQ' | 'TQ';
 
 export interface DispatchLog {
   id: string;
+  rowId?: string | number;
+  rowIndex?: number;
   date: string; // YYYY-MM-DD
   time: string; // HH:mm (24h) or normalized
   origin: DispatchOrigin;

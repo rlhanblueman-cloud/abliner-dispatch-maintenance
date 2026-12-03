@@ -113,9 +113,20 @@ export default function App() {
         if (!silent) showToast('info', 'Configure your Apps Script Web App URL in Sync & Setup first.');
         return;
       }
+
+      // Never allow background auto-pull to overwrite locally edited/queued records
+      const currentQueue = await getSyncQueue();
+      if (silent && currentQueue.length > 0) {
+        return;
+      }
+
       setIsPulling(true);
       try {
         const fresh = await fetchLatestDispatchData(apiUrl);
+        const queueAfterFetch = await getSyncQueue();
+        if (silent && queueAfterFetch.length > 0) {
+          return;
+        }
         await saveCachedData(fresh);
         setData(fresh);
         if (!silent) {
@@ -183,13 +194,16 @@ export default function App() {
     [apiUrl, isOnline, pullLatestData, showToast]
   );
 
-  // Pull initial data on login when online
+  // Pull initial data on login when online (only after queue is clear)
   useEffect(() => {
     if (!session) return;
     if (isOnline && isConfiguredApiUrl(apiUrl)) {
       void (async () => {
         await flushSyncQueue(true);
-        await pullLatestData(true);
+        const remaining = await getSyncQueue();
+        if (remaining.length === 0) {
+          await pullLatestData(true);
+        }
       })();
     }
   }, [session, isOnline, apiUrl, flushSyncQueue, pullLatestData]);
@@ -254,7 +268,8 @@ export default function App() {
       setData(nextData);
       await saveCachedData(nextData);
 
-      if (isOnline && isConfiguredApiUrl(apiUrl)) {
+      const existingQueue = await getSyncQueue();
+      if (isOnline && isConfiguredApiUrl(apiUrl) && existingQueue.length === 0) {
         try {
           await postSyncAction(apiUrl, action, payload);
           await pullLatestData(true);
@@ -306,9 +321,15 @@ export default function App() {
       ...updated,
       updatedAt: new Date().toISOString(),
     };
+    const updatePayload: Record<string, unknown> = {
+      ...record,
+      id: record.id,
+      rowId: record.rowId ?? record.id,
+      ...(record.rowIndex !== undefined ? { rowIndex: record.rowIndex } : {}),
+    };
     await executeOfflineFirstAction(
       'updateDispatch',
-      record as unknown as Record<string, unknown>,
+      updatePayload,
       `Update Bus ${record.busNo} (${record.route})`,
       (prev) => ({
         ...prev,

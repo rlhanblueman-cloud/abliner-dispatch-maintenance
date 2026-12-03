@@ -78,7 +78,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ isOnline, onLogin }) =
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Enter username (e.g. admin)"
+                  placeholder="Enter username"
                   autoComplete="username"
                   autoCapitalize="none"
                   required
@@ -136,14 +136,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ isOnline, onLogin }) =
           {/* Role Access Reference */}
           <div className="mt-5 rounded-xl border border-[#1E3A5F] bg-[#0A192F]/70 p-3.5 text-xs text-[#8892B0]">
             <p className="font-semibold text-[#CCD6F6]">Offline &amp; Terminal Access</p>
-            <div className="mt-1.5 grid grid-cols-2 gap-2">
-              <div>
-                <span className="font-semibold text-[#64FFDA]">ADMIN</span>
-                <p className="font-mono-tabular text-[11px]">admin / admin88</p>
-              </div>
-              <div>
-                <span className="font-semibold text-amber-300">GUEST</span>
-                <p className="font-mono-tabular text-[11px]">guest / guest</p>
+            <div className="mt-1.5 space-y-1.5">
+              <p className="text-[11px] leading-relaxed text-[#8892B0]">
+                Terminal Masters: Sign in with your assigned credentials.
+              </p>
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-amber-300">GUEST:</span>
+                <span className="font-mono-tabular text-[11px] text-[#CCD6F6]">guest / guest</span>
+                <span className="text-[11px] text-[#8892B0]">(View-only)</span>
               </div>
             </div>
           </div>

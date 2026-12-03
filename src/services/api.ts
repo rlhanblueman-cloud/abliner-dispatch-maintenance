@@ -50,8 +50,19 @@ function normalizeOrigin(raw: unknown): DispatchOrigin {
 function normalizeDispatchLog(item: Record<string, unknown>, idx: number): DispatchLog {
   const date = normalizeDateString(item.date ?? item.Date ?? item.dispatchDate);
   const time = normalizeTime24(item.time ?? item.Time ?? item.dispatchTime);
+  const rawRowIndex = item.rowIndex ?? item.row ?? item.rowNumber;
+  const parsedRowIndex =
+    typeof rawRowIndex === 'number'
+      ? rawRowIndex
+      : typeof rawRowIndex === 'string' && /^\d+$/.test(rawRowIndex.trim())
+        ? Number(rawRowIndex.trim())
+        : undefined;
+  const rawRowId = item.rowId ?? item.id ?? item.ID;
+
   return {
-    id: String(item.id ?? item.rowId ?? item.ID ?? `DISP-${date}-${time}-${idx}`),
+    id: String(rawRowId ?? parsedRowIndex ?? `DISP-${date}-${time}-${idx}`),
+    ...(rawRowId !== undefined ? { rowId: rawRowId as string | number } : {}),
+    ...(parsedRowIndex !== undefined ? { rowIndex: parsedRowIndex } : {}),
     date,
     time,
     origin: normalizeOrigin(item.origin ?? item.Origin ?? item.terminal),
@@ -260,7 +271,7 @@ export async function loginWithApiOrOffline(
 
   return {
     ok: false,
-    error: 'Invalid username or password. Use admin/admin88 or guest/guest.',
+    error: 'Invalid username or password. Please verify your credentials.',
   };
 }
 

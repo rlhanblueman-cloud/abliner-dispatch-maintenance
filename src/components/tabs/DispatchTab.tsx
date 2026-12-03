@@ -2,7 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Clock, Edit3, RotateCcw, Send, X } from 'lucide-react';
 import { TERMINAL_QUICK_ROUTES } from '../../config';
 import { AutocompleteLists, DispatchLog, DispatchOrigin } from '../../types';
-import { formatDisplayDate, formatTime12h, getCurrentTime24, getTodayDate } from '../../utils/dateTime';
+import {
+  formatDisplayDate,
+  formatTime12h,
+  getCurrentTime24,
+  getTodayDate,
+  normalizeDateString,
+  normalizeTime24,
+} from '../../utils/dateTime';
 import { AutocompleteInput } from '../AutocompleteInput';
 
 interface DispatchTabProps {
@@ -35,11 +42,13 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
   const [conductor, setConductor] = useState<string>('');
   const [route, setRoute] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
+    setFormError(null);
     if (editingDispatch) {
-      setDate(editingDispatch.date || getTodayDate());
-      setTime(editingDispatch.time || getCurrentTime24());
+      setDate(normalizeDateString(editingDispatch.date) || getTodayDate());
+      setTime(normalizeTime24(editingDispatch.time) || getCurrentTime24());
       setOrigin(editingDispatch.origin || 'GQ');
       setDispatcher(editingDispatch.dispatcher || '');
       setBusNo(editingDispatch.busNo || '');
@@ -76,7 +85,9 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAdmin || submitting) return;
+    setFormError(null);
     if (!date || !time || !busNo.trim() || !driver.trim() || !conductor.trim() || !route.trim() || !dispatcher.trim()) {
+      setFormError('Please fill in all required fields before saving.');
       return;
     }
 
@@ -291,6 +302,15 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
               required
             />
 
+            {formError && (
+              <div
+                role="alert"
+                className="rounded-xl border border-red-500/40 bg-red-500/15 px-3.5 py-2.5 text-xs font-medium text-red-200"
+              >
+                {formError}
+              </div>
+            )}
+
             {/* Submit / Edit Action Buttons (Admin Only) */}
             {isAdmin && (
               <div className="pt-2">
@@ -302,7 +322,7 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
                       className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-[#64FFDA] px-5 text-base font-extrabold text-[#0A192F] shadow-lg transition hover:bg-[#52E8C4] active:scale-[0.98] disabled:opacity-60"
                     >
                       <CheckCircle2 className="h-5 w-5" />
-                      {submitting ? 'Updating...' : 'Update Dispatch Record'}
+                      {submitting ? 'Saving...' : 'Save Changes'}
                     </button>
                     <button
                       type="button"

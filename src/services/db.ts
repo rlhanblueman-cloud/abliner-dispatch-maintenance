@@ -51,6 +51,30 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
+const LOCAL_CACHE_KEY = 'abliner_dispatch_cache_v1';
+
+function readLocalCacheFallback(): CachedDispatchData | null {
+  try {
+    const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedDispatchData;
+    if (parsed && Array.isArray(parsed.logs)) {
+      return { ...EMPTY_CACHED_DATA, ...parsed };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function writeLocalCacheMirror(data: CachedDispatchData): void {
+  try {
+    localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(data));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 export async function getCachedData(): Promise<CachedDispatchData> {
   try {
     const db = await openDatabase();
@@ -60,26 +84,35 @@ export async function getCachedData(): Promise<CachedDispatchData> {
       const req = store.get(CACHE_KEY);
       req.onsuccess = () => {
         const data = req.result as CachedDispatchData | undefined;
-        resolve(data ? { ...EMPTY_CACHED_DATA, ...data } : { ...EMPTY_CACHED_DATA });
+        if (data) {
+          resolve({ ...EMPTY_CACHED_DATA, ...data });
+        } else {
+          resolve(readLocalCacheFallback() ?? { ...EMPTY_CACHED_DATA });
+        }
       };
       req.onerror = () => reject(req.error);
       tx.oncomplete = () => db.close();
     });
   } catch {
-    return { ...EMPTY_CACHED_DATA };
+    return readLocalCacheFallback() ?? { ...EMPTY_CACHED_DATA };
   }
 }
 
 export async function saveCachedData(data: CachedDispatchData): Promise<void> {
-  const db = await openDatabase();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE_CACHE, 'readwrite');
-    const store = tx.objectStore(STORE_CACHE);
-    const req = store.put(data, CACHE_KEY);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-    tx.oncomplete = () => db.close();
-  });
+  writeLocalCacheMirror(data);
+  try {
+    const db = await openDatabase();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_CACHE, 'readwrite');
+      const store = tx.objectStore(STORE_CACHE);
+      const req = store.put(data, CACHE_KEY);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+      tx.oncomplete = () => db.close();
+    });
+  } catch {
+    // localStorage mirror already saved
+  }
 }
 
 export async function getSyncQueue(): Promise<SyncQueueItem[]> {
