@@ -68,8 +68,8 @@ export const ArrivalTroubleTab: React.FC<ArrivalTroubleTabProps> = ({
         date: arrDate,
         time: arrTime,
         busNo: arrBus.trim(),
-        driver: arrDriver.trim(),
-        conductor: arrConductor.trim(),
+        driver: arrDriver.trim().replace(/\s+/g, ' ').toUpperCase(),
+        conductor: arrConductor.trim().replace(/\s+/g, ' ').toUpperCase(),
       });
       setArrDate(getTodayDate());
       setArrTime(getCurrentTime24());
@@ -236,9 +236,12 @@ export const ArrivalTroubleTab: React.FC<ArrivalTroubleTabProps> = ({
                   value={arrDriver}
                   onChange={setArrDriver}
                   options={lists.drivers}
-                  placeholder="Enter driver name"
+                  placeholder="e.g. DELA CRUZ JUAN"
                   disabled={!isAdmin}
                   required
+                  autoUpperCase
+                  helperText="If not in dropdown, enter ALL CAPS — FAMILY NAME FIRST (e.g., DELA CRUZ JUAN)."
+                  emptyDropdownMessage="If not in dropdown, enter ALL CAPS — FAMILY NAME FIRST (e.g., DELA CRUZ JUAN)."
                 />
 
                 <AutocompleteInput
@@ -247,9 +250,12 @@ export const ArrivalTroubleTab: React.FC<ArrivalTroubleTabProps> = ({
                   value={arrConductor}
                   onChange={setArrConductor}
                   options={lists.conductors}
-                  placeholder="Enter conductor name"
+                  placeholder="e.g. DELA CRUZ JUAN"
                   disabled={!isAdmin}
                   required
+                  autoUpperCase
+                  helperText="If not in dropdown, enter ALL CAPS — FAMILY NAME FIRST (e.g., DELA CRUZ JUAN)."
+                  emptyDropdownMessage="If not in dropdown, enter ALL CAPS — FAMILY NAME FIRST (e.g., DELA CRUZ JUAN)."
                 />
 
                 {isAdmin && (

@@ -91,6 +91,9 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
       return;
     }
 
+    const cleanDriver = driver.trim().replace(/\s+/g, ' ').toUpperCase();
+    const cleanConductor = conductor.trim().replace(/\s+/g, ' ').toUpperCase();
+
     setSubmitting(true);
     try {
       if (editingDispatch) {
@@ -101,8 +104,8 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
           origin,
           dispatcher: dispatcher.trim(),
           busNo: busNo.trim(),
-          driver: driver.trim(),
-          conductor: conductor.trim(),
+          driver: cleanDriver,
+          conductor: cleanConductor,
           route: route.trim(),
         });
         resetFormFields();
@@ -113,8 +116,8 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
           origin,
           dispatcher: dispatcher.trim(),
           busNo: busNo.trim(),
-          driver: driver.trim(),
-          conductor: conductor.trim(),
+          driver: cleanDriver,
+          conductor: cleanConductor,
           route: route.trim(),
         });
         resetFormFields();
@@ -273,9 +276,12 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
                 value={driver}
                 onChange={setDriver}
                 options={lists.drivers}
-                placeholder="Search or enter driver"
+                placeholder="e.g. DELA CRUZ JUAN"
                 disabled={!isAdmin}
                 required
+                autoUpperCase
+                helperText="If not in dropdown, enter ALL CAPS — FAMILY NAME FIRST (e.g., DELA CRUZ JUAN)."
+                emptyDropdownMessage="If not in dropdown, enter ALL CAPS — FAMILY NAME FIRST (e.g., DELA CRUZ JUAN)."
               />
 
               <AutocompleteInput
@@ -284,9 +290,12 @@ export const DispatchTab: React.FC<DispatchTabProps> = ({
                 value={conductor}
                 onChange={setConductor}
                 options={lists.conductors}
-                placeholder="Search or enter conductor"
+                placeholder="e.g. DELA CRUZ JUAN"
                 disabled={!isAdmin}
                 required
+                autoUpperCase
+                helperText="If not in dropdown, enter ALL CAPS — FAMILY NAME FIRST (e.g., DELA CRUZ JUAN)."
+                emptyDropdownMessage="If not in dropdown, enter ALL CAPS — FAMILY NAME FIRST (e.g., DELA CRUZ JUAN)."
               />
             </div>
 

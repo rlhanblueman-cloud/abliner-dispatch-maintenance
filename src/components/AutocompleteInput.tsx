@@ -12,6 +12,8 @@ interface AutocompleteInputProps {
   disabled?: boolean;
   required?: boolean;
   autoUpperCase?: boolean;
+  helperText?: string;
+  emptyDropdownMessage?: string;
 }
 
 export const AutocompleteInput: React.FC<AutocompleteInputProps> = ({
@@ -25,6 +27,8 @@ export const AutocompleteInput: React.FC<AutocompleteInputProps> = ({
   disabled = false,
   required = false,
   autoUpperCase = false,
+  helperText,
+  emptyDropdownMessage,
 }) => {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -113,6 +117,11 @@ export const AutocompleteInput: React.FC<AutocompleteInputProps> = ({
         </div>
       </div>
 
+      {/* Inline Helper Reminder */}
+      {helperText && (
+        <p className="mt-1.5 text-[11px] leading-snug text-[#8892B0]">{helperText}</p>
+      )}
+
       {/* Quick-select chips for fast thumb entry */}
       {!disabled && chipList.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -123,7 +132,7 @@ export const AutocompleteInput: React.FC<AutocompleteInputProps> = ({
                 key={chip}
                 type="button"
                 onClick={() => {
-                  onChange(chip);
+                  onChange(autoUpperCase ? chip.toUpperCase() : chip);
                   setOpen(false);
                 }}
                 className={`min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-semibold transition active:scale-[0.97] ${
@@ -140,27 +149,34 @@ export const AutocompleteInput: React.FC<AutocompleteInputProps> = ({
       )}
 
       {/* Searchable dropdown list */}
-      {open && !disabled && filtered.length > 0 && (
+      {open && !disabled && (filtered.length > 0 || (value.trim().length > 0 && Boolean(emptyDropdownMessage))) && (
         <div
           className="absolute left-0 right-0 z-30 mt-1.5 max-h-56 overflow-y-auto rounded-xl border border-[#64FFDA]/40 bg-[#0F2342] p-1.5 shadow-2xl"
           role="listbox"
         >
-          {filtered.map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => {
-                onChange(option);
-                setOpen(false);
-              }}
-              className="flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#E6F1FF] transition hover:bg-[#64FFDA]/15 hover:text-[#64FFDA]"
-            >
-              <span className="truncate">{option}</span>
-              {value.trim().toLowerCase() === option.toLowerCase() && (
-                <span className="text-xs font-bold text-[#64FFDA]">Selected</span>
-              )}
-            </button>
-          ))}
+          {filtered.length > 0 ? (
+            filtered.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => {
+                  onChange(autoUpperCase ? option.toUpperCase() : option);
+                  setOpen(false);
+                }}
+                className="flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#E6F1FF] transition hover:bg-[#64FFDA]/15 hover:text-[#64FFDA]"
+              >
+                <span className="truncate">{option}</span>
+                {value.trim().toLowerCase() === option.toLowerCase() && (
+                  <span className="text-xs font-bold text-[#64FFDA]">Selected</span>
+                )}
+              </button>
+            ))
+          ) : (
+            <div className="px-3 py-2.5 text-xs leading-relaxed text-[#CCD6F6]">
+              <p className="font-semibold text-[#FFF9C4]">No matching name found</p>
+              <p className="mt-0.5 text-[#8892B0]">{emptyDropdownMessage}</p>
+            </div>
+          )}
         </div>
       )}
     </div>
